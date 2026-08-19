@@ -4,20 +4,23 @@
 #
 Pod::Spec.new do |s|
   s.name             = 'store_checker'
-  s.version          = '0.0.1'
-  s.summary          = 'A new Flutter plugin project.'
+  s.version          = '1.9.0'
+  s.summary          = 'Find the origin of the currently installed apk/ipa.'
   s.description      = <<-DESC
-A new Flutter plugin project.
+Flutter plugin that detects whether the running app was installed from an app
+store, a beta distribution channel such as TestFlight, or a local source.
                        DESC
-  s.homepage         = 'http://example.com'
+  s.homepage         = 'https://github.com/ravitejaavv/store_checker'
   s.license          = { :file => '../LICENSE' }
-  s.author           = { 'Your Company' => 'email@example.com' }
-
+  s.author           = { 'RaviTeja Aketi' => '33521315+ravitejaavv@users.noreply.github.com' }
   s.source           = { :path => '.' }
-  s.source_files     = 'Classes/**/*'
+  s.source_files     = 'store_checker/Sources/store_checker/**/*.swift'
   s.dependency 'FlutterMacOS'
+  s.frameworks = 'Security'
+  s.platform = :osx, '10.15'
 
-  s.platform = :osx, '10.11'
   s.pod_target_xcconfig = { 'DEFINES_MODULE' => 'YES' }
   s.swift_version = '5.0'
+
+  s.resource_bundles = { 'store_checker_privacy' => ['store_checker/Sources/store_checker/PrivacyInfo.xcprivacy'] }
 end

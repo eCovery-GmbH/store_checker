@@ -1,9 +1,7 @@
 package store.checker.store_checker;
 
-import android.annotation.TargetApi;
 import android.content.Context;
 import android.content.pm.InstallSourceInfo;
-import android.content.pm.PackageManager;
 import android.os.Build;
 
 import androidx.annotation.NonNull;
@@ -23,7 +21,7 @@ public class StoreCheckerPlugin implements FlutterPlugin, MethodCallHandler {
   @Override
   public void onAttachedToEngine(@NonNull FlutterPluginBinding flutterPluginBinding) {
     this.applicationContext = flutterPluginBinding.getApplicationContext();
-    channel = new MethodChannel(flutterPluginBinding.getFlutterEngine().getDartExecutor(), "store_checker");
+    channel = new MethodChannel(flutterPluginBinding.getBinaryMessenger(), "store_checker");
     channel.setMethodCallHandler(this);
   }
 
@@ -41,7 +39,7 @@ public class StoreCheckerPlugin implements FlutterPlugin, MethodCallHandler {
           installerPackageName = info.getInstallingPackageName();
         } else {
           // For versions below Android 11
-          installerPackageName = applicationContext.getPackageManager().getInstallerPackageName(packageName);
+          installerPackageName = getInstallerPackageNameLegacy(packageName);
         }
 
         result.success(installerPackageName);
@@ -53,9 +51,18 @@ public class StoreCheckerPlugin implements FlutterPlugin, MethodCallHandler {
     }
   }
 
+  // getInstallerPackageName is deprecated since Android 11, but it is the only
+  // way to read the installer on the API levels this plugin still supports.
+  @SuppressWarnings("deprecation")
+  private String getInstallerPackageNameLegacy(@NonNull String packageName) {
+    return applicationContext.getPackageManager().getInstallerPackageName(packageName);
+  }
+
   // onDetachedFromEngine will be used to disconnect the binding between channels
   @Override
   public void onDetachedFromEngine(@NonNull FlutterPluginBinding binding) {
     channel.setMethodCallHandler(null);
+    channel = null;
+    applicationContext = null;
   }
 }
